@@ -139,3 +139,11 @@ def test_cells_are_reproducible_and_bounded():
 def test_gain_of_the_envy_free_rule_is_positive():
     a = ev._cell(5, "premium", 2, runs=8, seed=3)
     assert a["maximin"]["gain"] > 0 and a["maximin"]["gain_pos"] == 1.0 and A.TOL > 0
+
+
+def test_witness_line_does_not_offer_prices_from_zero_when_there_are_none():
+    """Preset „Preise ab 0 unmöglich“: ohne negative Preise gibt es keine neidfreie Aufteilung; das Beispiel darf nicht das Gegenteil sagen."""
+    a = ev.analyse(ev.Settings(**C.PRESETS["Preise ab 0 unmöglich"]))
+    assert a.outcomes["ohne_minus"] is None
+    line = next(x for x in ev.witness_lines(a) if "negative Preise" in x)
+    assert "ginge es auch" not in line and "keine neidfreie Aufteilung" in line

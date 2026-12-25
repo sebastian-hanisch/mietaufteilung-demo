@@ -4,7 +4,7 @@
 **[→ Demo live ausprobieren](https://sebastianhanisch-mietaufteilung-demo.streamlit.app/)** -->
 
 Stück der Linie **Abstimmen und Fair Teilen** (Konzepte-Reihe für die Website „Sebastian Hanisch – Operations Research und Machine Learning“). Verwandt: [unteilbare-gueter-demo](https://github.com/sebastian-hanisch/unteilbare-gueter-demo) (unteilbare Güter verteilen, ohne Preise), [gemeinsames-budget-demo](https://github.com/sebastian-hanisch/gemeinsames-budget-demo) (ein Budget auf Projekte verteilen), `hungarian-demo` und `auction-algorithm-demo` (Zuordnung) sowie `moulin-demo` und `shapley-demo` (Kosten teilen).
-Die Demo fragt: **Mehrere Betriebe mieten gemeinsam eine Lagerhalle, die in ebenso viele Flächen geteilt ist wie es Mieter gibt, und zahlen eine feste Gesamtmiete – wie verteilt man Flächen und Preise, so dass niemand eine andere Fläche zu deren Preis lieber hätte?** Jeder Mieter sagt, was ihm jede Fläche wert ist (seine Angaben summieren sich auf die Gesamtmiete). Fünf Preisregeln auf denselben Angaben: **gleiche Aufteilung**, **Mittel der Bewertungen**, **neidfrei mit größtem Mindestnutzen** (die Auswahl von Spliddit), dasselbe **ohne negative Preise** und **neidfrei mit der kleinsten Preisspanne**.
+Die Demo fragt: **Mehrere Betriebe mieten gemeinsam eine Lagerhalle, die in ebenso viele Flächen geteilt ist wie es Mieter gibt, und zahlen eine feste Gesamtmiete – wie verteilt man Flächen und Preise, so dass niemand eine andere Fläche zu deren Preis lieber hätte?** Jeder Mieter sagt, was ihm jede Fläche wert ist (seine Angaben summieren sich auf die Gesamtmiete). Fünf Preisregeln auf denselben Angaben: **gleiche Aufteilung**, **Mittel der Bewertungen**, **neidfrei mit größtem Mindestnutzen** (das Ziel, das auch Spliddit nutzt), dasselbe **ohne negative Preise** und **neidfrei mit der kleinsten Preisspanne**.
 Gemessen werden Neid (in Euro), Mindestnutzen, Preisspanne, **negative Preise** und die Frage, ob es ohne sie überhaupt eine neidfreie Aufteilung gibt.
 
 Der Kern ist eigener Code (`numpy`, `scipy`): die Zuordnung per `scipy.optimize.linear_sum_assignment` (löst dasselbe wie die Ungarische Methode) und lineare Optimierungen (HiGHS) für die Preise. Ein unabhängiges Orakel in den Tests rechnet die Zuordnung durch Aufzählung aller Permutationen und die Preise **exakt mit Brüchen**, indem es alle Ecken des Preispolytops aufzählt.
@@ -47,12 +47,12 @@ Die Presets sind einzelne Instanzen und deshalb exakt. Die Messreihen sind Antei
 
 ## Ehrliche Grenzen
 
-- **Ehrliche Bewertungen.** Wer weiß, wie gerechnet wird, kann seine Bewertungen verschieben und so einen niedrigeren Preis erreichen; die Demo geht von wahren Angaben aus.
-- **Die Auswahl unter den neidfreien Preisen ist eine Wertung.** Der größte Mindestnutzen ist die Auswahl von Spliddit (nach den Abstracts; die Quellen sind nicht im Original gelesen); die zweite Stufe (kleinste Preisspanne unter dem Optimum) und die Regel „kleinste Spanne“ sind **eigene Festlegungen**. Die Preise der Regel „kleinste Spanne“ sind nicht immer eindeutig (die Messreihen und Tests prüfen den **Wert**, nicht den Preisvektor).
+- **Ehrliche Bewertungen.** Wer weiß, wie gerechnet wird, kann durch falsche Angaben ein besseres Ergebnis erreichen (Gal u. a. 2017, Abschnitt 7); die Demo geht von wahren Angaben aus.
+- **Die Auswahl unter den neidfreien Preisen ist eine Wertung.** Den größten Mindestnutzen wählt Spliddit seit April 2015 (Gal u. a. 2017), dort aber zuerst mit Preisen ab 0 und nur dann ohne diese Bedingung, wenn es sonst keine neidfreie Lösung gibt; das entspricht der Regel „ab 0“ mit Rückfall auf „Maximin“, nicht der Regel „Maximin“ allein. Die zweite Stufe (kleinste Preisspanne unter dem Optimum) und die Regel „kleinste Spanne“ sind **eigene Festlegungen**. Die Preise der Regel „kleinste Spanne“ sind nicht immer eindeutig (die Messreihen und Tests prüfen den **Wert**, nicht den Preisvektor).
 - **Die Zahlen hängen vom Erzeuger der Bewertungen ab.** Der Anteil, in dem das Maximin einen negativen Preis wählt, reicht von 0 % (Premiumfläche) bis 51 % (ähnlich) bei sonst gleichen Einstellungen, und die Vormessung nannte bereits „generatorabhängig“. Echte Betriebe sind nicht gemessen; der Anteil hängt vom Erzeuger und von der Ungleichheit ab (4 bis 84 %).
 - **Jeder Mieter nimmt genau eine Fläche; Flächen sind nicht teilbar** und es gibt ebenso viele Flächen wie Mieter. Bewertungen in Euro, **jede Zeile summiert sich auf die Gesamtmiete**; mit anderer Eichung wären Preise und Nutzen andere.
 - **Fließkomma und Löser.** Die Preise kommen aus dem Simplex-Löser HiGHS; Neid unter 1e-7 zählt als 0. Die Tests vergleichen die Werte mit der exakten Rechnung mit Brüchen (bis auf 1e-5).
-- **„Immer“ heißt: in allen gemessenen Instanzen.** Dass neidfreie Preise (mit erlaubten negativen Preisen) immer existieren, ist ein bekannter Satz der Zuordnungsspiele; die Eichung der Bewertungen ist dafür nicht nötig (aus dem Gedächtnis); hier bestätigt, nicht bewiesen. Eine Stichprobe von 300 Instanzen je Zelle; kleine Unterschiede sind kein Befund.
+- **„Immer“ heißt: in allen gemessenen Instanzen.** Dass neidfreie Preise (mit erlaubten negativen Preisen) immer existieren, ist ein Satz (Svensson 1983, zitiert nach Gal u. a. 2017). Die Eichung der Bewertungen ist dafür nicht nötig: die Dualpreise der Zuordnungsaufgabe sind neidfrei, und ein gleicher Aufschlag auf alle Preise ändert keinen Neid (`test_claims.py::test_envy_free_prices_exist_without_the_row_sum_convention`, 40 Instanzen mit ungleichen Zeilensummen). Eine Stichprobe von 300 Instanzen je Zelle; kleine Unterschiede sind kein Befund.
 
 ## Befunde und Korrekturen gegenüber dem Plan
 
@@ -94,7 +94,7 @@ Die Presets sind einzelne Instanzen und deshalb exakt. Die Messreihen sind Antei
 ## Bewusst nicht umgesetzt
 
 - **Mehr Flächen als Mieter, mehrere Flächen je Mieter, Teilbarkeit:** ein anderes Zuteilungsproblem.
-- **Mindestpreise und Höchstpreise je Fläche** (etwa eine Untergrenze, damit der Vermieter nichts zuzahlt): „Preise ab 0“ ist der einfachste Fall davon.
+- **Mindestpreise und Höchstpreise je Fläche** (etwa eine Untergrenze, damit niemand Geld dazubekommt): „Preise ab 0“ ist der einfachste Fall davon.
 - **Strategisches Verhalten:** die Bewertungen sind ehrlich; wie viel ein Mieter durch falsche Angaben gewinnen könnte, ist hier nicht gemessen.
 - **Auktionsverfahren und Preisanpassung in Runden** (nur die Gleichgewichtspreise werden gerechnet, nicht der Weg dorthin).
 - **Weitere Auswahlregeln** unter den neidfreien Preisen (etwa Leximin, größte Summe der kleinsten k Nutzen).
@@ -115,6 +115,12 @@ streamlit run app.py
 pip install -r requirements-dev.txt
 pytest tests/ -v
 ```
+
+## Literatur
+
+- Goldman, J.; Procaccia, A. D. (2014): [Spliddit: Unleashing Fair Division Algorithms](https://procaccia.info/wp-content/uploads/2020/03/spliddit.pdf). *ACM SIGecom Exchanges* 13(2). Beschreibt die Website und ihre Eingabe (Bewertungen summieren sich auf die Miete); damals noch mit einem anderen Preisverfahren.
+- Gal, Y.; Mash, M.; Procaccia, A. D.; Zick, Y. (2017): [Which Is the Fairest (Rent Division) of Them All?](https://procaccia.info/wp-content/uploads/2020/03/rent.pdf) *Journal of the ACM* 64(6). Maximin unter den neidfreien Aufteilungen; Nutzerstudie mit 46 Spliddit-Nutzern (Maximin deutlich fairer bewertet als eine beliebige neidfreie Aufteilung); Einsatz auf Spliddit seit April 2015.
+- Svensson, L.-G. (1983): Existenz neidfreier Lösungen, zitiert nach Gal u. a.; das Original ist hier nicht gelesen.
 
 Gebaut mit Streamlit, Plotly, NumPy und SciPy.
 

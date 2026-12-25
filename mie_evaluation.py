@@ -117,7 +117,9 @@ def witness_lines(a: Analysis) -> list[str]:
         elif o.has_negative and rule == "maximin":
             neg = [j for j, p in enumerate(o.prices) if p < -A.TOL]
             names = ", ".join(f"{hall(j)} ({eur(o.prices[j])})" for j in neg)
-            lines.append(f"**{short_rule(rule)}, negative Preise:** {names}; wer diese Fläche nimmt, bekommt Geld dazu; so wird der Mindestnutzen am größten (ohne negative Preise ginge es auch, dann ist der Mindestnutzen aber kleiner).")
+            rest = ("ohne negative Preise gibt es hier keine neidfreie Aufteilung" if a.outcomes["ohne_minus"] is None
+                    else "ohne negative Preise ginge es auch, dann ist der Mindestnutzen aber kleiner")
+            lines.append(f"**{short_rule(rule)}, negative Preise:** {names}; wer diese Fläche nimmt, bekommt Geld dazu; so wird der Mindestnutzen am größten ({rest}).")
     return lines
 
 

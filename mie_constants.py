@@ -13,7 +13,7 @@ RULE_SHORT = {"gleich": "Gleich", "mittel": "Mittel", "maximin": "Neidfrei (Maxi
 RULE_TEXT = {
     "gleich": "Jede Fläche kostet Miete geteilt durch Zahl der Flächen, unabhängig von ihrem Wert.",
     "mittel": "Der Preis einer Fläche ist der Durchschnitt der Bewertungen aller Mieter für diese Fläche.",
-    "maximin": "Unter allen neidfreien Preisen der größte kleinste Nutzen; unter den dann noch möglichen die kleinste Preisspanne (die Auswahl von Spliddit, das Verfahren im Detail ist hier eigene Ausführung).",
+    "maximin": "Unter allen neidfreien Preisen der größte kleinste Nutzen; unter den dann noch möglichen die kleinste Preisspanne (das Ziel, das auch Spliddit nutzt, dort aber zuerst mit Preisen ab 0; die zweite Stufe ist hier eigene Ausführung).",
     "ohne_minus": "Wie zuvor, aber kein Preis darf negativ sein; gibt es dann keine neidfreie Aufteilung, steht „nicht möglich“.",
     "spanne": "Unter allen neidfreien Preisen die mit dem kleinsten Abstand zwischen teuerster und billigster Fläche.",
 }

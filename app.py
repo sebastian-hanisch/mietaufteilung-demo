@@ -56,7 +56,7 @@ st.markdown(
     f"""
 Mehrere Betriebe mieten gemeinsam eine Lagerhalle, die in **gleich viele Flächen** wie Mieter geteilt ist, und zahlen zusammen eine **feste Gesamtmiete** ({C.RENT:,} €). Die Flächen sind nicht gleich viel wert: eine liegt am Tor, eine hat keine Rampe. Jeder Mieter sagt, **was ihm jede Fläche wert ist** (seine Bewertungen summieren sich auf die Gesamtmiete).
 Gesucht sind eine **Zuordnung** (wer bekommt welche Fläche) und **Preise** (die sich auf die Gesamtmiete summieren), so dass **niemand eine andere Fläche zu deren Preis lieber hätte**: Neidfreiheit. Die naheliegende **gleiche Aufteilung** (Miete durch Flächenzahl) erfüllt das mit jedem zusätzlichen Mieter seltener (bei drei Mietern in 23 % der Instanzen, bei sieben in 1 %; unabhängige Bewertungen).
-Die Demo vergleicht **fünf Preisregeln** auf denselben Bewertungen und zeigt, was neidfreie Preise brauchen: eine bestimmte Zuordnung, manchmal **negative Preise** (unvermeidbar nur dort, wo es keine neidfreien Preise ab 0 gibt) und eine Entscheidung, wer wie viel bekommt (hier: der größte Mindestnutzen, der je nach Bewertungsmuster in 0 bis 51 % der Instanzen einen negativen Preis wählt).
+Die Demo vergleicht **fünf Preisregeln** auf denselben Bewertungen und zeigt, was neidfreie Preise brauchen: eine bestimmte Zuordnung, manchmal **negative Preise** (unvermeidbar nur dort, wo es keine neidfreien Preise ab 0 gibt) und eine Entscheidung, wer wie viel bekommt (hier: der größte Mindestnutzen, der bei vier Mietern und Ungleichheit 2 je nach Geschmacksmodell in 0 bis 51 % der Instanzen einen negativen Preis wählt).
 Verwandt: `hungarian-demo` und `auction-algorithm-demo` (Zuordnung), `moulin-demo` und `shapley-demo` (Kosten teilen), `unteilbare-gueter-demo` (Güter ohne Preise verteilen).
 
 Wer die Frage zuerst ohne Fachbegriffe verstehen will, öffnet „💬 In einfachen Worten“. Weiter unten: der Abschnitt **🔬 Messreihen**, **🚧 Wo die Annahmen enden** und der Expander **📐 Mathematische Formulierung**.
@@ -96,7 +96,7 @@ with st.sidebar:
     st.header("⚙️ Einstellungen")
     n = st.slider("Mieter (und Flächen)", *bounds("n_slider"), key="n_slider", help="Zahl der Mieter; die Halle hat ebenso viele Flächen.")
     model = st.selectbox("Geschmäcker", list(C.MODELS), format_func=C.MODELS.get, key="model_select", help="Wie die Bewertungen entstehen.")
-    k = st.slider("Ungleichheit der Bewertungen", *bounds("k_slider"), key="k_slider", help="Exponent der Zufallsgewichte: bei 1 bewertet ein Mieter die Flächen ähnlich, bei hohen Werten will er eine oder zwei sehr und die anderen kaum.")
+    k = st.slider("Ungleichheit der Bewertungen", *bounds("k_slider"), key="k_slider", help="Bei „unabhängig“ und „ähnlich“ der Exponent der Zufallsgewichte (je größer, desto ungleicher); bei der Premiumfläche wächst mit dem Wert ihr Gewichtsfaktor (2 + Wert).")
     seed = st.number_input("Zufalls-Seed", *bounds("seed_input"), key="seed_input", step=1)
     st.button("🎲 Neue Bewertungen ziehen", width="stretch", on_click=randomize_seed)
 
@@ -196,12 +196,12 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Ehrliche Bewertungen** | Wer weiß, wie gerechnet wird, kann seine Bewertungen verschieben und so einen niedrigeren Preis erreichen; die Demo geht von wahren Angaben aus. | – |
+| **Ehrliche Bewertungen** | Wer weiß, wie gerechnet wird, kann durch falsche Angaben ein besseres Ergebnis erreichen (Gal u. a. 2017, Abschnitt 7); die Demo geht von wahren Angaben aus. | – |
 | **Jeder Mieter nimmt genau eine Fläche, Flächen nicht teilbar** | Gehören Flächen zusammen oder will ein Mieter zwei, passt das Modell nicht. | diese Demo |
-| **Bewertungen in Euro, jede Zeile summiert sich auf die Gesamtmiete** | Diese Eichung macht die Angaben verschiedener Mieter vergleichbar (aus dem Gedächtnis fragt auch Spliddit so). Die Ergebnisse gelten für sie; mit anderer Eichung wären Preise und Nutzen andere. | diese Demo |
+| **Bewertungen in Euro, jede Zeile summiert sich auf die Gesamtmiete** | Jeder Mieter verteilt damit dieselbe Summe (so fragt auch Spliddit, nach Goldman und Procaccia 2014). Die Ergebnisse gelten für diese Eichung; mit einer anderen können Preise und Nutzen andere sein. | diese Demo |
 | **Die Auswahl unter den neidfreien Preisen ist eine Wertung** | Der größte Mindestnutzen ist eine von vielen Möglichkeiten; die Messreihen zeigen, was er gegenüber der kleinsten Spanne kostet. | diese Demo (Tabelle) |
-| **Negative Preise sind erlaubt** | „Preise ab 0“ kostet Mindestnutzen und ist manchmal unmöglich (Reihe 1 und 3). | diese Demo |
-| **Eine Stichprobe von 300 Instanzen je Zelle** | Die Anteile hängen vom Erzeuger der Bewertungen ab (drei Modelle); echte Betriebe liegen dazwischen. | diese Demo (Messreihen) |
+| **Negative Preise sind erlaubt** | „Preise ab 0“ kann Mindestnutzen kosten und ist manchmal unmöglich (Reihe 1 und 3). | diese Demo |
+| **Eine Stichprobe von 300 Instanzen je Zelle** | Die Anteile hängen vom Erzeuger der Bewertungen ab (drei Modelle); echte Betriebe sind nicht gemessen. | diese Demo (Messreihen) |
 """
 )
 
@@ -234,11 +234,11 @@ with st.expander("📐 Mathematische Formulierung"):
 
 **Neidfreiheit.** $v_{i\sigma(i)} - p_{\sigma(i)} \ge v_{ij} - p_j$ für alle $i, j$, also $p_{\sigma(i)} - p_j \le v_{i\sigma(i)} - v_{ij}$. Das ist ein lineares System; es hat eine Lösung genau dann, wenn $\sigma$ die Summe $\sum_i v_{i\sigma(i)}$ maximiert, und dann gilt dasselbe für jede maximierende Zuordnung (Dualität der Zuordnungsaufgabe).
 
-**Neidfreie Preise für die Gesamtmiete $R$** gab es in allen gemessenen Instanzen (nach der Literatur immer, mit erlaubten negativen Preisen; die Eichung „Zeile summiert auf $R$“ ist dafür nicht nötig; aus dem Gedächtnis); nur der Ausschluss negativer Preise machte sie manchmal unmöglich.
+**Neidfreie Preise für die Gesamtmiete $R$** gibt es mit erlaubten negativen Preisen immer (Svensson 1983, zitiert nach Gal u. a. 2017). Die Eichung „Zeile summiert auf $R$“ ist dafür nicht nötig: die Dualpreise der Zuordnungsaufgabe sind neidfrei, und ein gleicher Aufschlag auf alle Preise ändert keinen Neid, so dass sich jede Summe treffen lässt. Nur der Ausschluss negativer Preise machte sie in den Messungen manchmal unmöglich.
 
 **Maximin.** $\max t$ unter $t \le v_{i\sigma(i)} - p_{\sigma(i)}$, Neidfreiheit und $\sum p_j = R$; danach unter dem Optimum $t^*$ die kleinste Spanne $\min \bigl(\max_j p_j - \min_j p_j\bigr)$. Kleinste Spanne: dasselbe ohne die Bedingung an $t$.
 
-**Literatur** (aus Abstracts, nicht im Original geprüft): Goldman, Procaccia, *Spliddit*, ACM SIGecom Exchanges 2014; Gal, Mash, Procaccia, Zick, *Which Is the Fairest (Rent Division) of Them All?*, Journal of the ACM 2017: unter allen neidfreien Aufteilungen ist Maximin in der Nutzerstudie die fairste; Su, *Rental Harmony*, 1999.
+**Literatur.** Goldman, Procaccia, [*Spliddit: Unleashing Fair Division Algorithms*](https://procaccia.info/wp-content/uploads/2020/03/spliddit.pdf), ACM SIGecom Exchanges 2014 (die Website und ihre Eingabe; damals noch mit einem anderen Preisverfahren). Gal, Mash, Procaccia, Zick, [*Which Is the Fairest (Rent Division) of Them All?*](https://procaccia.info/wp-content/uploads/2020/03/rent.pdf), Journal of the ACM 2017: Maximin; in einer Nutzerstudie mit 46 Spliddit-Nutzern wurde die Maximin-Lösung deutlich fairer bewertet als eine beliebige neidfreie; Spliddit nutzt sie seit April 2015, zuerst mit Preisen ab 0 und nur ohne diese Bedingung, wenn es sonst keine neidfreie Lösung gibt.
         """
     )
 

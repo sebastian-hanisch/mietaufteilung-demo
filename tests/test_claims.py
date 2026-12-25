@@ -4,8 +4,10 @@ Die Presets sind einzelne Instanzen und deshalb exakt (Euro auf ganze Zahlen ger
 (die Standardabweichung eines Anteils liegt bei höchstens 3 Prozentpunkten): Bänder von ±8 Prozentpunkten bei Anteilen, ±12 % (mindestens 12 €) bei Medianen, Nullen und Hundert-Prozent-Aussagen exakt.
 """
 
+import numpy as np
 import pytest
 
+import mie_algorithm as A
 import mie_constants as C
 import mie_evaluation as ev
 
@@ -151,3 +153,16 @@ def test_the_cost_of_prices_from_zero_in_min_utility(inequality):
 
 def test_the_series_use_the_documented_seeds():
     assert C.SERIES_SEED == 100000 and C.SERIES_RUNS == 300 and (C.SERIES_N, C.SERIES_K) == (4, 2) and C.SERIES_NS == (3, 4, 5, 6, 7) and C.SERIES_KS == (1, 2, 3, 4, 5, 6)
+
+
+@pytest.mark.parametrize("seed", range(40))
+def test_envy_free_prices_exist_without_the_row_sum_convention(seed):
+    """README und App: die Eichung „Zeile summiert auf R“ ist für die Existenz neidfreier Preise nicht nötig (Bewertungen mit beliebigen Zeilensummen)."""
+    rng = np.random.default_rng(seed)
+    n = 3 + seed % 4
+    values = rng.integers(0, 2000, size=(n, n))
+    assert len(set(values.sum(axis=1).tolist())) > 1
+    sigma = A.assignment(values)
+    for prices in (A.lp_maximin(values, sigma), A.lp_spread(values, sigma)):
+        assert prices is not None and float(prices.sum()) == pytest.approx(C.RENT)
+        assert A.evaluate(values, sigma, prices).envy_free
